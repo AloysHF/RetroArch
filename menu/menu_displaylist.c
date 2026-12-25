@@ -1983,7 +1983,7 @@ static unsigned menu_displaylist_parse_supported_cores(
        * at runtime define LOAD_WITHOUT_CORE_INFO to skip
        * this check, since refusing the running core would
        * leave no options at all. */
-#if !defined(LOAD_WITHOUT_CORE_INFO)
+#if !defined(LOAD_WITHOUT_CORE_INFO) && !defined(VITA)
       char exts[16];
       if (  !frontend_driver_get_core_extension(exts, sizeof(exts))
           || !*exts)
