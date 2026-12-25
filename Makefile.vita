@@ -279,7 +279,7 @@ $(TARGET).elf: $(OBJ) liblibScePiglet_stub.a
 
 %.vpk: %.self
 	vita-mksfoex -s TITLE_ID=$(VITA_TITLE_ID) "$(VITA_TITLE_NAME)" -d ATTRIBUTE2=12 param.sfo
-	vita-pack-vpk -s param.sfo -b $< -a sce_sys/icon0.png=pkg/vita/assets/ICON0.PNG -a sce_sys/livearea/contents/bg.png=pkg/vita/assets/livearea/contents/bg.png -a sce_sys/livearea/contents/startup.png=pkg/vita/assets/livearea/contents/startup.png -a sce_sys/livearea/contents/template.xml=pkg/vita/assets/livearea/contents/template.xml -a sce_sys/livearea/contents/website.png=pkg/vita/assets/livearea/contents/website.png $@
+	vita-pack-vpk -s param.sfo -b $< -a pkg/vita/assets/ICON0.PNG=sce_sys/icon0.png -a pkg/vita/assets/livearea/contents/bg.png=sce_sys/livearea/contents/bg.png -a pkg/vita/assets/livearea/contents/startup.png=sce_sys/livearea/contents/startup.png -a pkg/vita/assets/livearea/contents/template.xml=sce_sys/livearea/contents/template.xml -a pkg/vita/assets/livearea/contents/website.png=sce_sys/livearea/contents/website.png $@
 
 clean:
 	@$(if $(Q), echo $@,)
