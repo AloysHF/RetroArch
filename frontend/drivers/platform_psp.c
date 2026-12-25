@@ -263,7 +263,8 @@ static void psv_copy_string(char *dst, size_t dst_len, const char *src)
 
 static void psv_playlist_label(const char *rel, char *out, size_t out_len)
 {
-   const char *slash;
+   const char *base;
+   const char *dot;
    size_t n;
    if (!out_len)
       return;
@@ -272,15 +273,11 @@ static void psv_playlist_label(const char *rel, char *out, size_t out_len)
       psv_copy_string(out, out_len, "Game");
       return;
    }
-   slash = strchr(rel, '/');
-   if (slash)
-      n = (size_t)(slash - rel);
-   else
-   {
-      const char *dot = strrchr(rel, '.');
-      n = dot ? (size_t)(dot - rel) : strlen(rel);
-   }
-   while (n > 0 && (rel[n - 1] == ' ' || rel[n - 1] == '\t'))
+   base = strrchr(rel, '/');
+   base = base ? base + 1 : rel;
+   dot = strrchr(base, '.');
+   n = dot ? (size_t)(dot - base) : strlen(base);
+   while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '\t'))
       n--;
    if (n >= out_len)
       n = out_len - 1;
@@ -289,7 +286,7 @@ static void psv_playlist_label(const char *rel, char *out, size_t out_len)
       psv_copy_string(out, out_len, "Game");
       return;
    }
-   memcpy(out, rel, n);
+   memcpy(out, base, n);
    out[n] = '\0';
 }
 
@@ -298,12 +295,14 @@ static void psv_core_prepare_config(void)
    static const char *const cfg_keys[] = {
       "video_driver",
       "always_reload_core_on_run_content",
-      "libretro_path"
+      "libretro_path",
+      "menu_navigation_browser_filter_supported_extensions_enable"
    };
    static const char *const cfg_vals[] = {
       "video_driver = \"gl\"",
       "always_reload_core_on_run_content = \"false\"",
-      "libretro_path = \"builtin\""
+      "libretro_path = \"builtin\"",
+      "menu_navigation_browser_filter_supported_extensions_enable = \"false\""
    };
    static const char *const sal_keys[] = { "libretro_path" };
    static const char *const sal_vals[] = { "libretro_path = \"app0:/builtin\"" };
@@ -318,7 +317,7 @@ static void psv_core_prepare_config(void)
    if (config_dir[0] && !path_is_directory(config_dir))
       path_mkdir(config_dir);
 
-   psv_cfg_ensure_lines(g_defaults.path_config, cfg_keys, cfg_vals, 3);
+   psv_cfg_ensure_lines(g_defaults.path_config, cfg_keys, cfg_vals, 4);
 
    fill_pathname_resolve_relative(salamander_path, g_defaults.path_config,
          FILE_PATH_SALAMANDER_CONFIG, sizeof(salamander_path));
