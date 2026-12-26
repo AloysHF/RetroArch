@@ -94,6 +94,9 @@ static enum frontend_fork psp_fork_mode = FRONTEND_FORK_NONE;
 
 
 #ifdef VITA
+#define PSV_CORE_ROOT_DIR "ux0:/retrovita"
+#define PSV_CORE_SYSTEM_DIR PSV_CORE_ROOT_DIR "/bios"
+
 static bool psv_cfg_line_matches_key(const char *line, size_t len,
       const char *key)
 {
@@ -290,19 +293,46 @@ static void psv_playlist_label(const char *rel, char *out, size_t out_len)
    out[n] = '\0';
 }
 
+static void psv_mkdir_p(const char *path)
+{
+   char buf[PATH_MAX_LENGTH];
+   size_t i;
+   size_t len;
+
+   if (!path || !path[0])
+      return;
+   len = strlen(path);
+   if (len >= sizeof(buf))
+      return;
+   memcpy(buf, path, len + 1);
+   for (i = 1; i < len; i++)
+   {
+      if (buf[i] == '/' || buf[i] == '\\')
+      {
+         buf[i] = '\0';
+         if (buf[i - 1] != ':')
+            path_mkdir(buf);
+         buf[i] = '/';
+      }
+   }
+   path_mkdir(buf);
+}
+
 static void psv_core_prepare_config(void)
 {
    static const char *const cfg_keys[] = {
       "video_driver",
       "always_reload_core_on_run_content",
       "libretro_path",
-      "menu_navigation_browser_filter_supported_extensions_enable"
+      "menu_navigation_browser_filter_supported_extensions_enable",
+      "system_directory"
    };
    static const char *const cfg_vals[] = {
       "video_driver = \"gl\"",
       "always_reload_core_on_run_content = \"false\"",
       "libretro_path = \"builtin\"",
-      "menu_navigation_browser_filter_supported_extensions_enable = \"false\""
+      "menu_navigation_browser_filter_supported_extensions_enable = \"false\"",
+      "system_directory = \"" PSV_CORE_SYSTEM_DIR "\""
    };
    static const char *const sal_keys[] = { "libretro_path" };
    static const char *const sal_vals[] = { "libretro_path = \"app0:/builtin\"" };
@@ -317,7 +347,8 @@ static void psv_core_prepare_config(void)
    if (config_dir[0] && !path_is_directory(config_dir))
       path_mkdir(config_dir);
 
-   psv_cfg_ensure_lines(g_defaults.path_config, cfg_keys, cfg_vals, 4);
+   psv_cfg_ensure_lines(g_defaults.path_config, cfg_keys, cfg_vals, 5);
+   psv_mkdir_p(PSV_CORE_SYSTEM_DIR);
 
    fill_pathname_resolve_relative(salamander_path, g_defaults.path_config,
          FILE_PATH_SALAMANDER_CONFIG, sizeof(salamander_path));
@@ -334,7 +365,8 @@ static void psv_core_scan_games(void)
    size_t entries = 0;
    bool first = true;
 
-   path_mkdir(PSV_CORE_GAME_DIR);
+   psv_mkdir_p(PSV_CORE_ROOT_DIR);
+   psv_mkdir_p(PSV_CORE_GAME_DIR);
 
    if (!g_defaults.dirs[DEFAULT_DIR_PLAYLIST][0])
       return;
